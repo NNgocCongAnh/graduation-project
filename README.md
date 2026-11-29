@@ -76,7 +76,7 @@ Kết quả tại commit hiện tại: 89/89 kiểm thử đạt.
 # chạy từ thư mục gốc của kho mã nguồn
 python benchmarks/scripts/benchmark_runner.py --mode benchmark --models gh/gpt-4o-mini --trials-per-theme 10 --no-fallback
 python benchmarks/scripts/benchmark_runner.py --mode ablation --ablation-trials 1
-python benchmarks/scripts/run_e2e_baseline.py --trials-per-theme 3
+python benchmarks/scripts/run_e2e_baseline.py --trials-per-theme 10 --output benchmarks/results/e2e_plan_baseline_results_n30.json
 python benchmarks/scripts/fault_injection_runner.py
 python benchmarks/scripts/solver_agent.py
 python benchmarks/scripts/verify_results.py
@@ -89,7 +89,7 @@ python benchmarks/scripts/verify_results.py
 | Khảo sát cục bộ `gemma4:e4b-it-qat` (hệ lai) | `benchmark_gemma4_hybrid.json` | 23 | 23/23; P50 1.180,47 s trên RTX 3050 Laptop 4 GB (CharacterAgent và ClueAgent fallback mây ở 23/23 lượt) |
 | Khảo sát thuần ngoại tuyến `gemma4:e4b-it-qat` (`--no-fallback`) | `benchmark_gemma4.json` | 30 (3 chủ đề) | 0/30 LLM tự sinh đạt (Wilson 95%: [0,0%; 11,4%]; lỗi cú pháp JSON ở lượng tử hóa Q4\_0; P50 694,30 s) |
 | Nghiên cứu loại trừ (4 cấu hình) | `ablation_results.json` | 3/cấu hình | Prompt nguyên khối 0/3 hợp lệ; các cấu hình đa tác tử 3/3 |
-| Đối chứng một lần gọi `E2E-plan` (Agents' Room, ICLR 2025) | `e2e_plan_baseline_results.json` | 9 | Cùng chỉ dẫn 4 tác tử + lược đồ JSON trong 1 lần gọi: hợp lệ cú pháp 5/9, vượt kiểm định 1/9 |
+| Đối chứng một lần gọi `E2E-plan` (Agents' Room, ICLR 2025) | `e2e_plan_baseline_results_n30.json` | 30 (3 chủ đề) | Cùng chỉ dẫn 4 tác tử + lược đồ JSON trong 1 lần gọi: hợp lệ cú pháp 15/30 (50,0%), vượt kiểm định logic 8/30 (26,7%, Wilson 95%: [14,2%; 44,4%]) |
 | Tiêm lỗi (vá cục bộ) | `fault_injection_results.json` | 80 | Vá thành công 63,8%; 4.227,6 token/lượt vá, P50 7,21 s |
 | Tác tử phá án độc lập (bộ chuẩn `gh/gpt-4o-mini`) | `solver_benchmark_baseline.json` | 20 | Xác định đúng thủ phạm 19/20 (95,0%) |
 | Tác tử phá án độc lập (bộ đề mới không neo, `gemini-3-flash-preview`) | `solver_benchmark.json` | 20 | Xác định đúng thủ phạm 17/20 (85,0%); chứng cứ then chốt 20/20 (100%); bẫy 0%; P50 12,64 s |

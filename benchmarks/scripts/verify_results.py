@@ -29,7 +29,7 @@ EXPECTED = {
     "gemma_pure.n": 30, "gemma_pure.llm_logic": 0, "gemma_pure.p50": 694.30, "gemma_pure.p95": 1053.75,
     "gemma_hyb.n": 23, "gemma_hyb.logic": 23, "gemma_hyb.p50": 1180.47, "gemma_hyb.p95": 1489.89, "gemma_hyb.fallback_runs": 23,
     "ablation.config1_valid": 0, "ablation.config2_valid": 3, "ablation.config3_valid": 3, "ablation.config4_valid": 3,
-    "e2e.n": 9, "e2e.schema": 5, "e2e.logic": 1,
+    "e2e.n": 30, "e2e.schema": 15, "e2e.logic": 8,
     "fault.n": 80, "fault.success": 51, "fault.tokens": 4227.6, "fault.p50": 7.21,
     "solver_base.n": 20, "solver_base.culprit_correct": 19,
     "solver_new.n": 20, "solver_new.perfect": 17, "solver_new.crucial": 20, "solver_new.herring_ok": 20, "solver_new.p50": 12.64,
@@ -102,7 +102,7 @@ for i in (1, 2, 3, 4):
     runs = [r for r in abl if r["config_name"].startswith(f"Config {i}:")]
     got[f"ablation.config{i}_valid"] = sum(bool(r["logic_valid"]) for r in runs)
 
-e2e = load("e2e_plan_baseline_results.json")
+e2e = load("e2e_plan_baseline_results_n30.json")
 got["e2e.n"] = len(e2e)
 got["e2e.schema"] = sum(bool(r["json_valid"]) for r in e2e)
 got["e2e.logic"] = sum(bool(r["logic_valid"]) for r in e2e)
