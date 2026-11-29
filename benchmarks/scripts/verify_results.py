@@ -26,8 +26,6 @@ EXPECTED = {
     "gpt4o.n": 30, "gpt4o.logic": 30, "gpt4o.p50": 47.82, "gpt4o.p95": 53.97, "gpt4o.tokens": 19999,
     "gpt4o.patched": 7, "gpt4o.culprit_1": 11, "gpt4o.culprit_2": 10, "gpt4o.culprit_3": 9,
     "cloud.p50": 34.55, "cloud.p95": 52.22,
-    "gemma_pure.n": 30, "gemma_pure.llm_logic": 0, "gemma_pure.p50": 694.30, "gemma_pure.p95": 1053.75,
-    "gemma_hyb.n": 23, "gemma_hyb.logic": 23, "gemma_hyb.p50": 1180.47, "gemma_hyb.p95": 1489.89, "gemma_hyb.fallback_runs": 23,
     "ablation.config1_valid": 0, "ablation.config2_valid": 3, "ablation.config3_valid": 3, "ablation.config4_valid": 3,
     "e2e.n": 30, "e2e.schema": 15, "e2e.logic": 8,
     "fault.n": 80, "fault.success": 51, "fault.tokens": 4227.6, "fault.p50": 7.21,
@@ -72,8 +70,6 @@ def bench(name: str) -> dict:
 got: dict[str, float] = {}
 mini = bench("benchmark_gpt-4o-mini.json")
 g4o = bench("benchmark_gpt-4o.json")
-gem_pure = bench("benchmark_gemma4.json")
-gem_hyb = bench("benchmark_gemma4_hybrid.json")
 
 for key, b in (("mini", mini), ("gpt4o", g4o)):
     for f in ("n", "logic", "p50", "p95", "tokens", "patched"):
@@ -85,17 +81,6 @@ for key, b in (("mini", mini), ("gpt4o", g4o)):
 cloud = mini["lat"] + g4o["lat"]
 got["cloud.p50"] = round(float(np.percentile(cloud, 50)), 2)
 got["cloud.p95"] = round(float(np.percentile(cloud, 95)), 2)
-
-got["gemma_pure.n"] = gem_pure["n"]
-got["gemma_pure.llm_logic"] = gem_pure["llm_logic"]
-got["gemma_pure.p50"] = gem_pure["p50"]
-got["gemma_pure.p95"] = gem_pure["p95"]
-
-got["gemma_hyb.n"] = gem_hyb["n"]
-got["gemma_hyb.logic"] = gem_hyb["logic"]
-got["gemma_hyb.p50"] = gem_hyb["p50"]
-got["gemma_hyb.p95"] = gem_hyb["p95"]
-got["gemma_hyb.fallback_runs"] = gem_hyb["fallback_runs"]
 
 abl = load("ablation_results.json")
 for i in (1, 2, 3, 4):
@@ -133,10 +118,8 @@ for k, exp in EXPECTED.items():
 
 print("\n--- derived values ---")
 print(f"mini Wilson={wilson(mini['logic'], mini['n'])}; gpt4o Wilson={wilson(g4o['logic'], g4o['n'])}; cloud Wilson={wilson(mini['logic'] + g4o['logic'], mini['n'] + g4o['n'])}")
-print(f"gemma_pure Wilson={wilson(gem_pure['llm_logic'], gem_pure['n'])}; gemma_hyb Wilson={wilson(gem_hyb['logic'], gem_hyb['n'])}")
 print(f"solver_new Wilson={wilson(int(got['solver_new.perfect']), int(got['solver_new.n']))}")
 print(f"patch savings vs mini full regen: tokens {100 * (1 - fault['overall_mean_tokens'] / mini['tokens']):.1f}%, latency {100 * (1 - fault['overall_latency_p50_sec'] / mini['p50']):.1f}%")
 print(f"mini agent_models: {dict(mini['models'])}")
 print(f"gpt4o agent_models: {dict(g4o['models'])}")
-print(f"gemma_hyb agent_models: {dict(gem_hyb['models'])}")
 sys.exit(1 if failed else 0)

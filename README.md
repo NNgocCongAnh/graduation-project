@@ -86,8 +86,6 @@ python benchmarks/scripts/verify_results.py
 | :--- | :--- | :---: | :--- |
 | Benchmark `gh/gpt-4o-mini` (bản hợp nhất, `id_shuffle`) | `benchmark_gpt-4o-mini.json` | 30 (3 chủ đề) | 30/30 vượt kiểm định (Wilson 95%: [88,6%; 100%]); P50 22,34 s, P95 28,05 s |
 | Benchmark `gh/gpt-4o` (bản hợp nhất, `id_shuffle`) | `benchmark_gpt-4o.json` | 30 (3 chủ đề) | 30/30 vượt kiểm định (Wilson 95%: [88,6%; 100%]); P50 47,82 s, P95 53,97 s |
-| Khảo sát cục bộ `gemma4:e4b-it-qat` (hệ lai) | `benchmark_gemma4_hybrid.json` | 23 | 23/23; P50 1.180,47 s trên RTX 3050 Laptop 4 GB (CharacterAgent và ClueAgent fallback mây ở 23/23 lượt) |
-| Khảo sát thuần ngoại tuyến `gemma4:e4b-it-qat` (`--no-fallback`) | `benchmark_gemma4.json` | 30 (3 chủ đề) | 0/30 LLM tự sinh đạt (Wilson 95%: [0,0%; 11,4%]; lỗi cú pháp JSON ở lượng tử hóa Q4\_0; P50 694,30 s) |
 | Nghiên cứu loại trừ (4 cấu hình) | `ablation_results.json` | 3/cấu hình | Prompt nguyên khối 0/3 hợp lệ; các cấu hình đa tác tử 3/3 |
 | Đối chứng một lần gọi `E2E-plan` (Agents' Room, ICLR 2025) | `e2e_plan_baseline_results_n30.json` | 30 (3 chủ đề) | Cùng chỉ dẫn 4 tác tử + lược đồ JSON trong 1 lần gọi: hợp lệ cú pháp 15/30 (50,0%), vượt kiểm định logic 8/30 (26,7%, Wilson 95%: [14,2%; 44,4%]) |
 | Tiêm lỗi (vá cục bộ) | `fault_injection_results.json` | 80 | Vá thành công 63,8%; 4.227,6 token/lượt vá, P50 7,21 s |
