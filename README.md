@@ -59,7 +59,7 @@ pip install -r requirements.txt
 uvicorn main:app --host 0.0.0.0 --port 8000
 ```
 
-Trên Windows có thể dùng `CHAY_GAME_TRON_GOI.bat` để chạy backend kèm bản build game.
+Trên Windows có thể dùng `chay_game.bat` để chạy backend kèm bản build game.
 
 ## Kiểm thử
 

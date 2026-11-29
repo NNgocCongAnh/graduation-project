@@ -171,7 +171,7 @@ detective-backend/cases/*TEST*.json
 # ------------------------------------------------------------------------------
 !docker-compose.yml
 !detective-backend/Dockerfile
-!CHAY_GAME_TRON_GOI.bat
+!chay_game.bat
 !detective-backend/cases/CASE-2026-001.json
 !/benchmark_evaluation.ipynb
 !/README.md
