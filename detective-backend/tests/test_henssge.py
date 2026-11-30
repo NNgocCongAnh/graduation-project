@@ -87,18 +87,18 @@ def test_legacy_bounds_helper_uses_henssge():
     assert high == pytest.approx(t_star + HENSSGE_TOD_TOLERANCE_HOURS, abs=0.05)
 
 
-# --- Independent Literature Benchmarks (Henssge 1988, Madea 2004) ------------
+# --- Regression Benchmarks (Locked Reference Values) -------------------------
 
 @pytest.mark.parametrize("body_temp, ambient_temp, mass, factor, expected_pmi", [
-    # (T_body, T_amb, M, C, expected_pmi_hours) - independent casework reference values
+    # (T_body, T_amb, M, C, expected_pmi_hours) - locked regression values (Henssge 1988 equation)
     (34.2, 20.0, 70.0, 1.0, 5.96),   # Plateau phase for standard 70kg adult in ambient 20C
-    (30.5, 20.0, 70.0, 1.0, 11.43),  # Steady cooling phase after overnight death (Henssge Table 1)
+    (30.5, 20.0, 70.0, 1.0, 11.43),  # Steady cooling phase after overnight death
     (26.5, 16.0, 90.0, 1.2, 22.86),  # Heavy, warmly clothed victim in cool room (16C)
     (32.0, 25.0, 65.0, 1.0, 10.00),  # Warm ambient environment (> 23.2C branch)
     (25.0, 10.0, 70.0, 0.5, 7.34),   # Submerged / cold exposure with rapid cooling (C=0.5)
 ])
 def test_henssge_independent_literature_benchmarks(body_temp, ambient_temp, mass, factor, expected_pmi):
-    """Verify bisection solver against independent forensic benchmark tables without circular calls."""
+    """Verify bisection solver against locked regression reference values (Henssge 1988)."""
     solved = solve_pmi_bisection(body_temp, ambient_temp, body_weight_kg=mass, cooling_factor=factor)
     assert solved is not None
     assert solved == pytest.approx(expected_pmi, abs=0.05)

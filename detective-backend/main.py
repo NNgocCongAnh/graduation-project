@@ -173,7 +173,7 @@ else:
         "http://localhost:8080",
         "http://127.0.0.1:8080"
     ]
-    if os.getenv("ALLOW_ALL_ORIGINS", "true").lower() in ("true", "1", "yes"):
+    if os.getenv("ALLOW_ALL_ORIGINS", "false").lower() in ("true", "1", "yes"):
         cors_origins = ["*"]
         cors_allow_credentials = False
     else:
