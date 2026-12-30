@@ -178,12 +178,12 @@ def test_database_records_is_valid_accurately():
 
 
 def test_verify_endpoint_supports_free_text_reasoning():
-    """Verify POST /api/case/verify evaluates free-text deductive reasoning without client cheat flags."""
-    # Accuse true killer SUSP-01 with detailed reasoning text
+    """Verify POST /api/case/verify rewards free-text reasoning when paired with crucial evidence."""
+    # Accuse true killer SUSP-01 with crucial evidence EV-02 and detailed reasoning text
     req_payload = {
         "case_id": "CASE-2026-001",
         "selected_suspect_id": "SUSP-01",
-        "selected_evidence_ids": [],
+        "selected_evidence_ids": ["EV-02"],
         "reasoning": "Dựa trên báo cáo pháp y Henssge, thời gian tử vong thực tế là từ 22:30 đến 23:30. Ngoại phạm của bác sĩ Julian Grey mâu thuẫn hoàn toàn với bếp lò than nguội ngắt và ấm trà khô. Hung khí là dao rạch thư bạc giấu trong ống khói."
     }
 
@@ -197,10 +197,35 @@ def test_verify_endpoint_supports_free_text_reasoning():
 
     assert data["case_id"] == "CASE-2026-001"
     assert data["culprit_identified"] is True
+    assert data["crucial_evidences_identified"] is True
     assert data["is_correct"] is True
     assert data["score"] >= 70.0
     assert "Henssge" in data["feedback"] or "ngoại phạm" in data["feedback"]
     assert data["core_contradiction"] is not None
+
+
+def test_verify_endpoint_rejects_keyword_only_without_crucial_evidence():
+    """Keyword-matched free text must not replace selecting at least one crucial evidence."""
+    req_payload = {
+        "case_id": "CASE-2026-001",
+        "selected_suspect_id": "SUSP-01",
+        "selected_evidence_ids": [],
+        "reasoning": "giờ tử vong Henssge ngoại phạm mâu thuẫn hung khí dao"
+    }
+
+    raw_body = json.dumps(req_payload).encode("utf-8")
+    headers = sign_request("POST", "/api/case/verify", body=raw_body)
+    headers["Content-Type"] = "application/json"
+
+    res = client.post("/api/case/verify", content=raw_body, headers=headers)
+    assert res.status_code == 200
+    data = res.json()
+
+    assert data["is_correct"] is False
+    assert data["verdict"] == "insufficient_evidence"
+    assert data["crucial_evidences_identified"] is False
+    assert data["score_breakdown"]["crucial_clues_score"] == 0.0
+    assert data["core_contradiction"] is None
 
 
 def test_internal_endpoints_reject_game_client_signature_only(monkeypatch):

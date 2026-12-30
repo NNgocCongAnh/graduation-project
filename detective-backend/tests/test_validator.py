@@ -249,4 +249,41 @@ def test_red_herring_cannot_link_to_culprit():
     assert any("red herrings must point to innocent suspects" in v.message for v in diag.violations)
 
 
+def test_keyword_reasoning_cannot_bypass_missing_crucial_evidence():
+    """Free-text keywords must never substitute selecting crucial evidence."""
+    from validator import evaluate_player_deduction
+    from models import DeductionVerdict
+
+    sample = CaseGeneratorService.get_sample_case()
+    res = evaluate_player_deduction(
+        case=sample,
+        accused_id=sample.ground_truth.culprit_id,
+        selected_clue_ids=[],
+        reasoning="giờ tử vong Henssge ngoại phạm mâu thuẫn hung khí dao"
+    )
+    assert res.is_correct is False
+    assert res.verdict == DeductionVerdict.INSUFFICIENT_EVIDENCE
+    assert res.crucial_evidences_identified is False
+    assert res.score_breakdown.crucial_clues_score == 0.0
+    assert res.core_contradiction is None
+
+
+def test_keyword_reasoning_cannot_bypass_spam_detection():
+    """Submitting all evidences must trigger SPAM_DETECTED even with keyword-rich reasoning."""
+    from validator import evaluate_player_deduction
+    from models import DeductionVerdict
+
+    sample = CaseGeneratorService.get_sample_case()
+    all_clue_ids = [ev.id for ev in sample.evidences]
+    res = evaluate_player_deduction(
+        case=sample,
+        accused_id=sample.ground_truth.culprit_id,
+        selected_clue_ids=all_clue_ids,
+        reasoning="giờ tử vong Henssge ngoại phạm mâu thuẫn hung khí dao"
+    )
+    assert res.is_correct is False
+    assert res.verdict == DeductionVerdict.SPAM_DETECTED
+    assert res.score == 0.0
+
+
 

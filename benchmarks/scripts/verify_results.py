@@ -27,7 +27,10 @@ EXPECTED = {
     "gpt4o.patched": 7, "gpt4o.culprit_1": 11, "gpt4o.culprit_2": 10, "gpt4o.culprit_3": 9,
     "cloud.p50": 34.55, "cloud.p95": 52.22,
     "ablation.config1_valid": 0, "ablation.config2_valid": 3, "ablation.config3_valid": 3, "ablation.config4_valid": 3,
-    "e2e.n": 30, "e2e.schema": 15, "e2e.logic": 8,
+    "e2e.n": 30, "e2e.schema": 15, "e2e.logic": 8, "e2e.tokens": 10620,
+    "e2e_postproc.n": 30, "e2e_postproc.schema": 30, "e2e_postproc.logic": 10,
+    "e2e_postproc.henssge_computed": 14, "e2e_postproc.henssge_logic": 10,
+    "e2e_postproc.p50": 14.60, "e2e_postproc.p95": 15.68, "e2e_postproc.tokens": 10543,
     "fault.n": 80, "fault.success": 51, "fault.tokens": 4227.6, "fault.p50": 7.21,
     "solver_base.n": 20, "solver_base.culprit_correct": 19,
     "solver_new.n": 20, "solver_new.perfect": 17, "solver_new.crucial": 20, "solver_new.herring_ok": 20, "solver_new.p50": 12.64,
@@ -88,9 +91,24 @@ for i in (1, 2, 3, 4):
     got[f"ablation.config{i}_valid"] = sum(bool(r["logic_valid"]) for r in runs)
 
 e2e = load("e2e_plan_baseline_results_n30.json")
+e2e_toks = [r["token_usage"]["total_tokens"] for r in e2e if isinstance(r.get("token_usage"), dict) and r["token_usage"].get("total_tokens")]
 got["e2e.n"] = len(e2e)
 got["e2e.schema"] = sum(bool(r["json_valid"]) for r in e2e)
 got["e2e.logic"] = sum(bool(r["logic_valid"]) for r in e2e)
+got["e2e.tokens"] = round(float(np.mean(e2e_toks))) if e2e_toks else 0
+
+e2e_pp = load("e2e_plan_postproc_results_n30.json")
+e2e_pp_lats = [r["latency_sec"] for r in e2e_pp]
+e2e_pp_toks = [r["token_usage"]["total_tokens"] for r in e2e_pp if isinstance(r.get("token_usage"), dict) and r["token_usage"].get("total_tokens")]
+e2e_pp_hok = [r for r in e2e_pp if "tod_physics" not in (r.get("violation_types") or [])]
+got["e2e_postproc.n"] = len(e2e_pp)
+got["e2e_postproc.schema"] = sum(bool(r["json_valid"]) for r in e2e_pp)
+got["e2e_postproc.logic"] = sum(bool(r["logic_valid"]) for r in e2e_pp)
+got["e2e_postproc.henssge_computed"] = len(e2e_pp_hok)
+got["e2e_postproc.henssge_logic"] = sum(bool(r["logic_valid"]) for r in e2e_pp_hok)
+got["e2e_postproc.p50"] = round(float(np.percentile(e2e_pp_lats, 50)), 2)
+got["e2e_postproc.p95"] = round(float(np.percentile(e2e_pp_lats, 95)), 2)
+got["e2e_postproc.tokens"] = round(float(np.mean(e2e_pp_toks))) if e2e_pp_toks else 0
 
 fault = load("fault_injection_results.json")
 got["fault.n"] = fault["total_trials"]

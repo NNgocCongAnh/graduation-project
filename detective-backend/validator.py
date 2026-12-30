@@ -544,8 +544,8 @@ def evaluate_player_deduction(
             reasoning_bonus += 10.0
             reasoning_points.append("• Chỉ định đúng vật chứng & cơ chế hung khí kết tội (+10đ)")
 
-    # 1. Anti-Spam Defense: Reject bulk 'Select All' submissions without substantive reasoning
-    if total_evidences >= 3 and len(submitted_set) >= total_evidences and not reasoning_points:
+    # 1. Anti-Spam Defense: Reject bulk 'Select All' submissions regardless of free-text reasoning
+    if total_evidences >= 3 and len(submitted_set) >= total_evidences:
         return VerifyResponse(
             case_id=case.case_id,
             is_correct=False,
@@ -613,9 +613,8 @@ def evaluate_player_deduction(
     crucial_ratio = (found_crucial_count / max(1, total_crucial_count))
     crucial_score = round(crucial_ratio * 40.0, 1)
 
-    # If player used text reasoning instead of clicking clue checkboxes
-    if found_crucial_count == 0 and len(reasoning_points) >= 2:
-        crucial_score = 35.0
+    # Free-text reasoning bonus only applies when at least one crucial clue is selected
+    applied_reasoning_bonus = reasoning_bonus if found_crucial_count >= 1 else 0.0
 
     # Precision bonus: 20 pts if clean, decremented for irrelevant clues
     precision_bonus = max(0.0, 20.0 - (irrelevant_count * 10.0))
@@ -624,7 +623,7 @@ def evaluate_player_deduction(
     red_herring_penalty = round(red_herrings_count * 25.0, 1)
 
     composite_score = max(0.0, min(100.0, round(
-        base_culprit_score + crucial_score + precision_bonus + reasoning_bonus - red_herring_penalty, 1
+        base_culprit_score + crucial_score + precision_bonus + applied_reasoning_bonus - red_herring_penalty, 1
     )))
 
     breakdown = DeductionScoreBreakdown(
@@ -637,8 +636,8 @@ def evaluate_player_deduction(
 
     reasoning_summary = ("\n\n<b>ĐỐI SOÁT LẬP LUẬN BỔ SUNG:</b>\n" + "\n".join(reasoning_points)) if reasoning_points else ""
 
-    # Outcome A: Missing Crucial Clue and no sufficient text reasoning
-    if found_crucial_count == 0 and len(reasoning_points) < 2:
+    # Outcome A: Missing Crucial Clue (free-text keywords cannot substitute physical evidence)
+    if found_crucial_count == 0:
         return VerifyResponse(
             case_id=case.case_id,
             is_correct=False,

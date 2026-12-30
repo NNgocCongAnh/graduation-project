@@ -95,12 +95,18 @@ class CaseGeneratorService:
         self.deduction_agent = DeductionAgent(self.client, self.model)
         logger.info(f"Updated LLM Config -> Model: '{self.model}', Base: '{self.api_base}'")
 
-    async def _generate_case_monolithic(self, theme: str, with_agent_instructions: bool = False) -> CaseDossier:
+    async def _generate_case_monolithic(
+        self,
+        theme: str,
+        with_agent_instructions: bool = False,
+        enable_post_processing: bool = False,
+    ) -> CaseDossier:
         """Generate a full case dossier in ONE LLM call (ablation controls).
 
         with_agent_instructions=False: minimal single prompt (Ablation Config 1).
         with_agent_instructions=True: E2E-plan control following Huot et al. (ICLR 2025):
         same agent instructions + full JSON Schema, still a single call (see e2e_baseline.py).
+        enable_post_processing=True: apply Henssge TOD window after JSON parsing for fair comparison.
         """
         start_total = time.time()
         if with_agent_instructions:
@@ -144,13 +150,34 @@ class CaseGeneratorService:
 
         if "case_id" not in data:
             data["case_id"] = f"CASE-{os.urandom(3).hex().upper()}"
+        if enable_post_processing:
+            import re
+            victim_raw = data.get("victim")
+            if isinstance(victim_raw, dict) and isinstance(victim_raw.get("forensic_data"), dict):
+                fd_raw = victim_raw["forensic_data"]
+                hhmm = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
+                for field_name in ("estimated_tod_start", "estimated_tod_end"):
+                    val = fd_raw.get(field_name)
+                    if not isinstance(val, str) or not hhmm.match(val.strip()):
+                        fd_raw[field_name] = "00:00"
         dossier = CaseDossier.model_validate(data)
+        if enable_post_processing:
+            apply_henssge_tod_window(dossier.victim.forensic_data)
 
         diag = validate_case_diagnostics(dossier)
+        if with_agent_instructions and enable_post_processing:
+            pipeline_version = "e2e-plan-postproc"
+            config_mode = "monolithic_plan_postproc"
+        elif with_agent_instructions:
+            pipeline_version = "e2e-plan-single-call"
+            config_mode = "monolithic_plan"
+        else:
+            pipeline_version = "monolithic-single-prompt"
+            config_mode = "monolithic"
         dossier.metadata = GenerationMetadata(
             model_name=self.model,
-            pipeline_version="e2e-plan-single-call" if with_agent_instructions else "monolithic-single-prompt",
-            config_mode="monolithic_plan" if with_agent_instructions else "monolithic",
+            pipeline_version=pipeline_version,
+            config_mode=config_mode,
             agent_latencies={"Monolithic": total_lat},
             agent_models={"Monolithic": self.model},
             fallback_triggered=False,
@@ -179,7 +206,11 @@ class CaseGeneratorService:
         if mode == "monolithic":
             return await self._generate_case_monolithic(theme)
         if mode == "monolithic_plan":
-            return await self._generate_case_monolithic(theme, with_agent_instructions=True)
+            return await self._generate_case_monolithic(
+                theme,
+                with_agent_instructions=True,
+                enable_post_processing=enable_post_processing,
+            )
 
         start_total = time.time()
         agent_latencies: Dict[str, float] = {}

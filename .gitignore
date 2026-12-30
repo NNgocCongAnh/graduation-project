@@ -175,3 +175,14 @@ detective-backend/cases/*TEST*.json
 !detective-backend/cases/CASE-2026-001.json
 !/benchmark_evaluation.ipynb
 !/README.md
+!/133_22010201_NguyenNgocCongAnh_BaoCao_SauBaoVe_Final.pdf
+
+# Staging archive folder awaiting manual deletion
+_ARCHIVE_CHO_XOA/
+
+# Personal defense study & Q&A notes
+ON_TAP_BAO_VE/
+
+# Post-defense backup & isolated revision workspace
+_BACKUP_BAN_NOP_BAO_VE_20261228/
+SUA_SAU_BAO_VE/
